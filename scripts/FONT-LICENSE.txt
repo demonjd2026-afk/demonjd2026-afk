@@ -1,0 +1,1 @@
+type.json holds outlines of Archivo (Copyright The Archivo Project Authors), used under the SIL Open Font License 1.1: https://openfontlicense.org
