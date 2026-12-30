@@ -27,11 +27,11 @@ def image(name, alt, width, small=False, ext="svg", still=False):
 SITE, IN = "https://demonjd2026-afk.github.io/", "https://www.linkedin.com/in/jayanth-dolai-7b115213a/"
 WIDE = {"headroom", "khetsat"}
 tiles = "".join(
-    [f'<a href="{SITE}">{image("hero", "Jayanth Dolai, Forward Deployed Engineer at Optum. I build AI that has to prove its work before it acts.", 826, True, "webp", True)}</a>',
-     f'<a href="{SITE}">{image("portfolio", "Open my portfolio", 413)}</a>', f'<a href="{IN}">{image("linkedin", "Connect on LinkedIn", 413)}</a>']
-    + [f'<a href="{ME}/{slug}">{image(slug, f"{name}: {line}", 826 if slug in WIDE else 413, slug in WIDE)}</a>' for slug, name, line in PROJECTS]
-    + [f'<a href="{ME}?tab=repositories">{image("pulse", "Contributions over the last year, one line per day, redrawn daily.", 826, True)}</a>',
-       f'<a href="{IN}">{image("career", "2015 NIT Trichy, 2020 Software Engineer, 2025 Senior Engineer, now Forward Deployed Engineer.", 826, True)}</a>'])
+    [f'<a href="{SITE}">{image("hero", "Jayanth Dolai, Forward Deployed Engineer at Optum. I build AI that has to prove its work before it acts.", 800, True, "webp", True)}</a>',
+     f'<a href="{SITE}">{image("portfolio", "Open my portfolio", 400)}</a>', f'<a href="{IN}">{image("linkedin", "Connect on LinkedIn", 400)}</a>']
+    + [f'<a href="{ME}/{slug}">{image(slug, f"{name}: {line}", 800 if slug in WIDE else 400, slug in WIDE)}</a>' for slug, name, line in PROJECTS]
+    + [f'<a href="{ME}?tab=repositories">{image("pulse", "Contributions over the last year, one line per day, redrawn daily.", 800, True)}</a>',
+       f'<a href="{IN}">{image("career", "2015 NIT Trichy, 2020 Software Engineer, 2025 Senior Engineer, now Forward Deployed Engineer.", 800, True)}</a>'])
 
 README = f"""<p align="center">{tiles}</p>
 
