@@ -1,1 +1,1 @@
-type.json holds outlines of Archivo (Copyright The Archivo Project Authors), used under the SIL Open Font License 1.1: https://openfontlicense.org
+type.json, bold.ttf and med.ttf hold Geist and Geist Mono (Copyright The Geist Project Authors), used under the SIL Open Font License 1.1: https://openfontlicense.org
