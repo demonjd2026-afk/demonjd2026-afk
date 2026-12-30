@@ -41,18 +41,18 @@ def lamplighter(s):
 
 def sparkgate(s):
     # 150 seeded faults; the sweep catches every one
-    for i in range(150):
-        c, r = i % 25, i // 25
-        x, y = 22 + c * 13, 48 + r * 13
-        s.add(f'<rect class="f" style="animation-delay:{c * .11:.2f}s" x="{x}" y="{y}" width="8.5" height="8.5" rx="2.5" fill="{M}"/>')
+    for c in range(25):
+        cells = "".join(f'<rect x="{22 + c * 13}" y="{48 + r * 13}" width="8.5" height="8.5" rx="2.5"/>' for r in range(6))
+        s.add(f'<g class="f{c}" fill="{M}">{cells}</g>')
+        p = 3.4 + c * 1.56  # the moment the sweep reaches this column
+        s.css.append(f".f{c}{{animation:f{c} 7s infinite}}@keyframes f{c}{{0%,{p:.1f}%{{fill:{A}}}{p + 1.2:.1f}%{{fill:#fff}}{p + 4:.1f}%,92%{{fill:{M}}}97%,100%{{fill:{A}}}}}")
     s.add(f'<g class="sw"><rect x="-26" y="40" width="26" height="90" fill="url(#beam)"/><rect y="38" width="2.5" height="94" rx="1" fill="#fff"/></g>')
     s.defs.append(f'<linearGradient id="beam"><stop stop-color="{I}" stop-opacity="0"/><stop offset="1" stop-color="{I}" stop-opacity=".55"/></linearGradient>')
     s.text(22, 28, "150 seeded faults", 12.5, fill="soft", face="mono")
     s.text(342, 28, "all caught", 12.5, fill="mint", face="mono", anchor="end", extra='class="done"')
     s.text(22, 153, "upgrade", 12.5, fill="soft", face="mono")
     s.text(342, 153, "blocked", 12.5, fill="warn", face="mono", anchor="end", extra='class="done"')
-    s.css.append(f".f{{animation:f 7s infinite}}@keyframes f{{0%,3%{{fill:{A}}}7%{{fill:#fff}}12%,88%{{fill:{M}}}94%,100%{{fill:{A}}}}}"
-                 ".sw{animation:sw 7s infinite linear}@keyframes sw{0%{transform:translateX(16px);opacity:0}3%{opacity:1}43%{transform:translateX(348px);opacity:1}46%,100%{transform:translateX(352px);opacity:0}}"
+    s.css.append(".sw{animation:sw 7s infinite linear}@keyframes sw{0%{transform:translateX(16px);opacity:0}3%{opacity:1}43%{transform:translateX(348px);opacity:1}46%,100%{transform:translateX(352px);opacity:0}}"
                  ".done{animation:done 7s infinite}@keyframes done{0%,46%{opacity:0}52%,88%{opacity:1}94%,100%{opacity:0}}")
 
 
@@ -101,7 +101,7 @@ def knotwatch(s):
         s.text(x, y + 4.5, f"T{i + 1}", 13, face="mono", anchor="middle")
     s.text(182, 88, "deadlock", 12.5, fill="ice", face="mono", anchor="middle", extra='class="ring2"')
     s.css.append(".e{stroke-dasharray:1 2;animation:e 7s infinite}@keyframes e{0%{stroke-dashoffset:1.05;opacity:1}10%,54%{stroke-dashoffset:0;opacity:1}62%,99%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:1.05;opacity:0}}"
-                 ".ring{transform-origin:182px 84px;animation:ring 7s infinite ease-out}@keyframes ring{0%,40%{transform:scale(1.3);opacity:0}48%,88%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}.ring2{animation:r2 7s infinite}@keyframes r2{0%,46%{opacity:0}52%,88%{opacity:1}100%{opacity:0}}")
+                 ".ring{transform-origin:182px 84px;animation:ring 7s infinite ease-out}@keyframes ring{0%,40%{transform:scale(1.06);opacity:0}48%,88%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}.ring2{animation:r2 7s infinite}@keyframes r2{0%,46%{opacity:0}52%,88%{opacity:1}100%{opacity:0}}")
 
 
 def callward(s):
