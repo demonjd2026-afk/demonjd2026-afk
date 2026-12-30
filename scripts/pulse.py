@@ -12,7 +12,7 @@ import subprocess
 import sys
 import urllib.request
 
-from draw import ROOT, THEMES, Svg
+from draw import PAD, ROOT, T, Tile
 
 DATA = ROOT / "data" / "pulse.json"
 
@@ -38,45 +38,44 @@ def fetch():
     DATA.write_text(json.dumps({"start": days[0]["date"], "counts": [d["contributionCount"] for d in days]}) + "\n", "utf-8")
 
 
-def draw(theme, small):
+def draw(small):
     data = json.loads(DATA.read_text("utf-8"))
     start, counts = dt.date.fromisoformat(data["start"]), data["counts"]
     total, peak = sum(counts), max(counts)
     top = start + dt.timedelta(days=counts.index(peak))
-    W, H, m = (420, 300, 24) if small else (836, 272, 32)
-    s = Svg(W, H, theme, f"{total:,} contributions in the last year. Busiest day: {peak}, on {top:%d %B %Y}.")
-    t, base = s.t, H - 52
-    size = 40 if small else 46
-    x = s.text(m, 62, f"{total:,}", size, face="bold")
-    s.text(m if small else x + 14, 88 if small else 62, "contributions in the last year", 16, fill="soft")
-    span, tall = W - 2 * m, 104 if small else 112
+    name = "pulse-small" if small else "pulse"
+    W, H, m = (413, 350, 26) if small else (826, 350, 32)
+    m += PAD
+    s = Tile(W, H, f"{total:,} contributions in the last year. Busiest day: {peak}, on {top:%d %B %Y}.", name, (.4, .55, .72))
+    base = H - 62
+    x = s.text(m - 2, 82, f"{total:,}", 50 if small else 64, face="bold")
+    s.text(m if small else x + 16, 110 if small else 82, "contributions in the last year", 17, fill="text")
+    span, tall = W - 2 * m, 120 if small else 158
     step = span / len(counts)
     dim, lit = [], []
     for i, c in enumerate(counts):
         x = m + (i + .5) * step
         if c:
-            h = 5 + (tall - 5) * (c / peak) ** .55
-            lit.append(f"M{x:.1f} {base}V{base - h:.1f}")
+            lit.append(f"M{x:.1f} {base}V{base - 6 - (tall - 6) * (c / peak) ** .55:.1f}")
         else:
-            dim.append(f"M{x:.1f} {base}v-2.5")
+            dim.append(f"M{x:.1f} {base}v-3")
     sw = max(step * .72, .9)
-    s.add(f'<path d="{"".join(dim)}" stroke="{t["dim"]}" stroke-width="{sw:.2f}"/>')
     bars = "".join(lit)
-    s.defs.append(f'<linearGradient id="up" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="{base}" y2="{base - tall}"><stop offset="0" stop-color="{t["ice"]}"/><stop offset=".55" stop-color="{t["ice"]}"/><stop offset="1" stop-color="{t["text"]}"/></linearGradient>'
+    s.defs.append(f'<linearGradient id="up" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="{base}" y2="{base - tall}"><stop offset="0" stop-color="{T["blue"]}"/><stop offset=".35" stop-color="{T["ice"]}"/><stop offset="1" stop-color="{T["mint"]}"/></linearGradient>'
                   f'<linearGradient id="beam"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-                  f'<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><rect class="scan" y="0" width="120" height="{H}" fill="url(#beam)"/></mask>')
-    s.add(f'<path d="{bars}" stroke="url(#up)" stroke-width="{sw:.2f}" opacity=".8"/>')
-    s.add(f'<g mask="url(#m)"><path d="{bars}" stroke="{t["ice"]}" stroke-width="{sw * 4:.2f}" opacity="{t["halo"]}"/><path d="{bars}" stroke="{t["text"]}" stroke-width="{sw * 1.3:.2f}"/></g>')
-    s.css.append(f".scan{{transform:translateX(-130px);animation:scan 8s infinite linear}}@keyframes scan{{to{{transform:translateX({W + 10}px)}}}}")
+                  f'<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><rect class="scan" width="140" height="{H}" fill="url(#beam)"/></mask>')
+    s.add(f'<path d="{"".join(dim)}" stroke="#ffffff66" stroke-width="{sw:.2f}"/><path d="{bars}" stroke="url(#up)" stroke-width="{sw:.2f}"/>')
+    s.add(f'<g mask="url(#m)"><path d="{bars}" stroke="{T["ice"]}" stroke-width="{sw * 4:.2f}" opacity=".5"/><path d="{bars}" stroke="#fff" stroke-width="{sw * 1.3:.2f}"/></g>')
+    s.css.append(f".scan{{transform:translateX(-150px);animation:scan 7s infinite linear}}@keyframes scan{{to{{transform:translateX({W + 10}px)}}}}")
     px = m + (counts.index(peak) + .5) * step
     label = f"{peak} on {top.day} {top:%B}"
-    right = px + s.width(label, 14, "bold") + 14 > W - m
-    s.text(px - 9 if right else px + 9, base - tall + 9, label, 14, fill="text", face="bold", anchor="end" if right else "start")
+    right = px + s.width(label, 14.5, "bold") + 14 > W - m
+    s.text(px - 9 if right else px + 9, base - tall + 11, label, 14.5, face="bold", anchor="end" if right else "start")
     for i in range(len(counts)):
         d = start + dt.timedelta(days=i)
         if d.day == 1 and (not small or d.month % 3 == 1) and m + i * step < W - m - 22:
-            s.text(m + i * step, base + 24, f"{d:%b}", 13, fill="soft")
-    s.save(f"pulse{'-small' if small else ''}-{theme}.svg")
+            s.text(m + i * step, base + 26, f"{d:%b}", 13, fill="soft", face="mono")
+    s.save(name)
 
 
 def commit():
@@ -93,8 +92,7 @@ def commit():
 if __name__ == "__main__":
     if "--fetch" in sys.argv:
         fetch()
-    for theme in THEMES:
-        for small in (False, True):
-            draw(theme, small)
+    for small in (False, True):
+        draw(small)
     if "--commit" in sys.argv:
         commit()
